@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Generic DOM Converter Sample</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #1d2c31;
+    font-family: Aptos, "Segoe UI", Arial, sans-serif;
+  }
+  .slide {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background: #f7faf8;
+    color: #123b40;
+    page-break-after: always;
+  }
+  .slide.dark {
+    background: #123b40;
+    color: #f7faf8;
+  }
+  h1 {
+    position: absolute;
+    left: 70px;
+    top: 86px;
+    width: 760px;
+    margin: 0;
+    font-size: 58px;
+    line-height: 1.02;
+    font-weight: 300;
+  }
+  .eyebrow {
+    position: absolute;
+    left: 70px;
+    top: 58px;
+    font-size: 15px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: #00a6b8;
+  }
+  .card {
+    position: absolute;
+    top: 260px;
+    width: 330px;
+    min-height: 220px;
+    padding: 26px 28px;
+    border: 1px solid rgba(18, 59, 64, .14);
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 14px 30px rgba(18, 59, 64, .14);
+  }
+  .card h2 {
+    margin: 0 0 14px;
+    font-size: 26px;
+    line-height: 1.15;
+    color: #123b40;
+  }
+  .card p, .card li {
+    font-size: 20px;
+    line-height: 1.35;
+    color: rgba(18, 59, 64, .76);
+  }
+  .metric {
+    position: absolute;
+    left: 74px;
+    top: 275px;
+    font-size: 122px;
+    line-height: .9;
+    font-weight: 250;
+    color: #00a6b8;
+  }
+  .rule {
+    position: absolute;
+    left: 70px;
+    top: 220px;
+    width: 70px;
+    height: 5px;
+    border-radius: 5px;
+    background: #00a6b8;
+  }
+  .photo {
+    position: absolute;
+    right: 80px;
+    top: 92px;
+    width: 310px;
+    height: 120px;
+    object-fit: contain;
+  }
+  .caption {
+    position: absolute;
+    left: 74px;
+    bottom: 72px;
+    width: 980px;
+    font-size: 25px;
+    line-height: 1.35;
+  }
+</style>
+</head>
+<body>
+  <section class="slide dark" aria-label="Opening">
+    <div class="eyebrow">Generic sample</div>
+    <h1>Measured DOM content becomes editable PowerPoint objects</h1>
+    <div class="rule"></div>
+    <img class="photo" src="nbg-bank-results-public-assets/logo-small.png" alt="Sample logo">
+    <p class="caption">This slide is static HTML, not part of the original structured deck model.</p>
+  </section>
+  <section class="slide" aria-label="Cards">
+    <div class="eyebrow">Native primitives</div>
+    <h1>Text, cards, borders, and shadows are converted separately</h1>
+    <div class="rule"></div>
+    <div class="card" style="left:70px">
+      <h2>Text boxes</h2>
+      <p>Visible text nodes are measured in Chromium and written as editable PPTX text.</p>
+    </div>
+    <div class="card" style="left:475px">
+      <h2>Shapes</h2>
+      <p>Background fills, borders, radius, and simple shadows become native shapes.</p>
+    </div>
+    <div class="card" style="left:880px">
+      <h2>Images</h2>
+      <p>Local image assets stay as positioned PowerPoint image objects.</p>
+    </div>
+  </section>
+  <section class="slide" aria-label="Checklist">
+    <div class="eyebrow">Validation</div>
+    <h1>Generic output avoids full-slide screenshots</h1>
+    <div class="rule"></div>
+    <div class="metric">3</div>
+    <div class="card" style="left:485px; width:650px">
+      <h2>Acceptance checks</h2>
+      <ul>
+        <li>Expected slide count is present.</li>
+        <li>Native text bodies are present.</li>
+        <li>Native shapes or image objects are present.</li>
+      </ul>
+    </div>
+  </section>
+</body>
+</html>

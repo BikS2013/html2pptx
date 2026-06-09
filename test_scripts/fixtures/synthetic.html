@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Synthetic html2pptx fixture</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #222; font-family: Arial, Helvetica, sans-serif; }
+  .page {
+    position: relative;
+    width: 1000px;
+    height: 600px;
+    overflow: hidden;
+    background: #fdf8f0;
+    color: #20303a;
+  }
+  .page.alt { background: #20303a; color: #fdf8f0; }
+  h1 { position: absolute; left: 60px; top: 50px; width: 700px; margin: 0; font-size: 40px; font-weight: 700; }
+  .card {
+    position: absolute;
+    left: 60px; top: 160px;
+    width: 420px; height: 300px;
+    padding: 24px 26px;
+    background: #ffffff;
+    border: 2px solid #c46a3a;
+    border-radius: 14px;
+    box-shadow: 0 10px 24px rgba(32, 48, 58, 0.18);
+  }
+  .card h2 { margin: 0 0 12px; font-size: 24px; color: #c46a3a; }
+  .card ul { margin: 0; padding-left: 24px; }
+  .card li { font-size: 18px; line-height: 1.4; color: rgba(32, 48, 58, 0.85); }
+  .overlay {
+    position: absolute;
+    left: 540px; top: 160px;
+    width: 380px; height: 200px;
+    padding: 20px 22px;
+    background: rgba(196, 106, 58, 0.25);
+    border-radius: 8px;
+  }
+  .overlay p { margin: 0; font-size: 18px; line-height: 1.45; }
+  .logo { position: absolute; right: 60px; bottom: 40px; width: 220px; height: 80px; object-fit: contain; }
+  .footer-note { position: absolute; left: 60px; bottom: 48px; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; }
+  .big { position: absolute; left: 60px; top: 200px; font-size: 120px; font-weight: 300; color: #5aa9a0; }
+  .closing { position: absolute; left: 60px; top: 380px; width: 860px; font-size: 26px; line-height: 1.4; }
+</style>
+</head>
+<body>
+  <div class="page">
+    <h1>Synthetic fixture proves genericity</h1>
+    <div class="card">
+      <h2>Checklist</h2>
+      <ul>
+        <li>Bulleted item one converts natively.</li>
+        <li>Bulleted item two keeps its order.</li>
+        <li>Bulleted item three stays editable.</li>
+      </ul>
+    </div>
+    <div class="overlay">
+      <p>This overlay is <strong>semi-transparent</strong> and contains an inline bold run.</p>
+    </div>
+    <img class="logo" src="../../samples/nbg-bank-results-public-assets/logo-primary.png" alt="Logo">
+    <div class="footer-note">Fixture page one</div>
+  </div>
+  <div class="page alt">
+    <h1>Second page with different theme</h1>
+    <div class="big">2</div>
+    <p class="closing">A dark slide with a large metric and plain paragraph text, converted by the same generic code path.</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "name": "html2pptx",
+  "version": "1.0.0",
+  "description": "Generic HTML-presentation to native editable PPTX converter (measurement-driven, headless Chromium)",
+  "license": "MIT",
+  "private": true,
+  "type": "commonjs",
+  "bin": {
+    "html2pptx": "dist/src/index.js"
+  },
+  "main": "dist/src/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "harness": "node dist/test_scripts/run-harness.js",
+    "convert": "node dist/src/index.js"
+  },
+  "dependencies": {
+    "playwright": "^1.60.0",
+    "pptxgenjs": "^4.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.2",
+    "jszip": "^3.10.1",
+    "typescript": "^6.0.3"
+  }
+}

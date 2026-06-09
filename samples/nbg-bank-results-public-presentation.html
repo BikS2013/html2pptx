@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How Banks Present Their Results — NBG-style public presentation</title>
+<style>
+  :root {
+    --ink: #003841;
+    --teal: #007B85;
+    --bright: #00ADBF;
+    --cyan: #00CFE7;
+    --cream: #F5F8F6;
+    --black: #0A1416;
+    --muted: rgba(0,56,65,.68);
+    --line: rgba(0,56,65,.14);
+    --paper: #FFFFFF;
+    --grey: #BEC1BE;
+    --font: Aptos, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #102125; font-family: var(--font); }
+  #viewport { position: fixed; inset: 0; overflow: hidden; background: radial-gradient(circle at 50% 20%, #203f45 0%, #0A1416 70%); }
+  #stage {
+    position: absolute;
+    width: 1920px;
+    height: 1080px;
+    transform-origin: 0 0;
+    background: white;
+    box-shadow: 0 22px 90px rgba(0,0,0,.35);
+    overflow: hidden;
+  }
+  .slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); color: var(--ink); }
+  .dark { background: var(--ink); color: var(--cream); }
+  .cream { background: var(--cream); }
+  .eyebrow { font-size: 18px; letter-spacing: 3px; text-transform: uppercase; font-weight: 700; color: var(--teal); }
+  .dark .eyebrow { color: var(--cyan); }
+  .title { font-size: 60px; line-height: 1.04; letter-spacing: -1.2px; font-weight: 300; color: var(--ink); margin: 0; }
+  .dark .title { color: var(--cream); }
+  .subtitle { font-size: 30px; line-height: 1.32; color: rgba(245,248,246,.82); font-weight: 300; }
+  .body { font-size: 25px; line-height: 1.42; color: rgba(0,56,65,.78); font-weight: 400; }
+  .small { font-size: 18px; line-height: 1.45; color: rgba(0,56,65,.62); }
+  .accent-rule { width: 68px; height: 4px; background: var(--bright); border-radius: 4px; margin-top: 34px; }
+  .footer { position: absolute; left: 54px; right: 54px; bottom: 34px; display: flex; align-items: center; justify-content: space-between; font-size: 17px; letter-spacing: .3px; color: rgba(0,56,65,.55); }
+  .dark .footer { color: rgba(245,248,246,.68); }
+  .footer-left { display: flex; align-items: center; gap: 16px; }
+  .footer img { height: 28px; width: auto; display: block; }
+  .cover-photo { position: absolute; top: 86px; right: 70px; width: 760px; height: 900px; border-radius: 26px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.22); }
+  .cover-photo img, .photo-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero-title { position: absolute; top: 190px; left: 90px; width: 980px; font-size: 96px; line-height: .96; letter-spacing: -2.4px; font-weight: 250; color: var(--cream); }
+  .hero-title .cyan { color: var(--cyan); font-style: italic; font-weight: 350; }
+  .meta { position: absolute; left: 90px; bottom: 88px; right: 920px; display: flex; align-items: end; justify-content: space-between; color: rgba(245,248,246,.72); font-size: 18px; line-height: 1.45; }
+  .content-pad { position: absolute; inset: 70px 90px 84px 90px; }
+  .header { position: absolute; top: 70px; left: 90px; right: 90px; height: 218px; }
+  .section-number { font-size: 230px; line-height: .9; letter-spacing: -8px; font-weight: 200; color: var(--cyan); }
+  .divider-label { font-size: 80px; line-height: 1; letter-spacing: -1.8px; font-weight: 300; color: var(--cream); }
+  .divider-caption { font-size: 28px; line-height: 1.36; color: rgba(245,248,246,.72); max-width: 760px; }
+  .grid { display: grid; gap: 34px; }
+  .cols2 { grid-template-columns: repeat(2, 1fr); }
+  .cols3 { grid-template-columns: repeat(3, 1fr); }
+  .cols4 { grid-template-columns: repeat(4, 1fr); }
+  .card { background: rgba(255,255,255,.92); border: 1px solid rgba(0,56,65,.10); border-radius: 22px; padding: 30px 32px; box-shadow: 0 18px 45px -34px rgba(0,56,65,.55); }
+  .cream .card { background: white; }
+  .dark .card { background: rgba(245,248,246,.08); border-color: rgba(245,248,246,.16); box-shadow: none; }
+  .card h3 { margin: 0 0 16px; font-size: 30px; line-height: 1.16; color: var(--ink); font-weight: 600; letter-spacing: -.3px; }
+  .dark .card h3 { color: var(--cream); }
+  .card p, .card li { margin: 0; font-size: 22px; line-height: 1.38; color: rgba(0,56,65,.72); }
+  .dark .card p, .dark .card li { color: rgba(245,248,246,.75); }
+  .card ul { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .num { font-size: 62px; line-height: 1; color: var(--bright); font-weight: 250; letter-spacing: -1.5px; margin-bottom: 18px; }
+  .plain-tag { display: inline-block; padding: 8px 14px; border-radius: 999px; background: rgba(0,173,191,.12); color: var(--teal); font-size: 17px; font-weight: 700; letter-spacing: .4px; margin-bottom: 14px; }
+  .metric { display: flex; flex-direction: column; gap: 8px; padding: 24px 0; border-bottom: 1px solid rgba(0,56,65,.12); }
+  .metric:last-child { border-bottom: 0; }
+  .metric .value { font-size: 46px; line-height: 1; color: var(--ink); font-weight: 300; letter-spacing: -1px; }
+  .metric .label { font-size: 20px; color: rgba(0,56,65,.68); line-height: 1.3; }
+  .callout { border-left: 7px solid var(--bright); padding: 22px 28px; border-radius: 0 18px 18px 0; background: rgba(0,173,191,.09); color: var(--ink); font-size: 26px; line-height: 1.35; }
+  .definition-row { display: grid; grid-template-columns: 300px 1fr 1fr; gap: 22px; align-items: stretch; padding: 18px 0; border-bottom: 1px solid rgba(0,56,65,.12); }
+  .definition-row > div { font-size: 21px; line-height: 1.32; color: rgba(0,56,65,.72); }
+  .definition-row .term { font-weight: 700; color: var(--ink); }
+  .mini-table { width: 100%; border-collapse: collapse; }
+  .mini-table th { text-align: left; padding: 14px 16px; font-size: 17px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--teal); border-bottom: 2px solid rgba(0,56,65,.14); }
+  .mini-table td { padding: 17px 16px; font-size: 21px; line-height: 1.28; color: rgba(0,56,65,.76); border-bottom: 1px solid rgba(0,56,65,.10); vertical-align: top; }
+  .mini-table td:first-child { color: var(--ink); font-weight: 700; }
+  .bank-name { font-size: 72px; line-height: .98; font-weight: 300; letter-spacing: -1.5px; color: var(--ink); margin: 0; }
+  .bank-grid { position: absolute; left: 90px; right: 90px; top: 320px; bottom: 116px; display: grid; grid-template-columns: 1fr 1fr; gap: 38px; }
+  .bank-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  .kpi { border-radius: 18px; background: var(--cream); padding: 22px 24px; min-height: 122px; }
+  .kpi .v { font-size: 38px; line-height: 1; color: var(--ink); font-weight: 300; }
+  .kpi .l { margin-top: 9px; font-size: 18px; color: rgba(0,56,65,.65); line-height: 1.25; }
+  .comparison-matrix { display: grid; grid-template-columns: 1.05fr repeat(4, 1fr); gap: 12px; }
+  .matrix-cell { min-height: 86px; padding: 16px 18px; background: white; border: 1px solid rgba(0,56,65,.10); border-radius: 14px; font-size: 19px; line-height: 1.25; color: rgba(0,56,65,.75); }
+  .matrix-head { background: var(--ink); color: var(--cream); font-weight: 700; }
+  .matrix-topic { background: rgba(0,123,133,.10); color: var(--ink); font-weight: 700; }
+  .nav { position: fixed; right: 16px; bottom: 16px; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 999px; background: rgba(245,248,246,.88); backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,.25); font-family: var(--font); opacity: .18; transition: opacity .18s ease; }
+  .nav:hover, .nav:focus-within { opacity: 1; }
+  .nav button { border: 0; border-radius: 999px; padding: 8px 12px; background: var(--ink); color: white; cursor: pointer; font-size: 14px; }
+  .nav span { color: var(--ink); font-size: 14px; font-weight: 700; min-width: 56px; text-align: center; }
+  body.capture .nav { display: none; }
+  .progress { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--bright); width: 5%; }
+  .source { position: absolute; left: 90px; bottom: 94px; right: 90px; font-size: 14px; color: rgba(0,56,65,.48); line-height: 1.35; }
+  @media print { body { overflow: visible; } #viewport { position: static; overflow: visible; background: white; } #stage { position: relative; transform: none !important; box-shadow: none; page-break-after: always; } .nav { display: none; } }
+</style>
+</head>
+<body>
+<div id="viewport"><main id="stage" aria-live="polite"></main></div>
+<div class="nav" aria-label="Presentation navigation"><button id="prev">Prev</button><span id="counter">1 / 20</span><button id="next">Next</button></div>
+<script>
+const A = 'nbg-bank-results-public-assets/';
+const logoPrimary = A + 'logo-primary.png';
+const logoKnockout = A + 'logo-knockout.png';
+const logoSmall = A + 'logo-small.png';
+const photoParthenon = A + 'photo-parthenon.jpeg';
+const photoStreet = A + 'photo-street.jpeg';
+const photoFields = A + 'photo-fields.jpeg';
+
+const sources = 'Sources: official FY2025 results presentations / press releases and annual reports collected in docs/reference/greek-systemic-banks-yearly-results-2025.md. This deck is educational and not investment advice.';
+
+const slides = [
+  { type:'cover', title:'How banks explain their yearly results', accent:'A plain-English guide to the numbers, the stories, and the caveats', meta:'General public edition · FY2025 Greek systemic bank examples' },
+  { type:'summary', eyebrow:'Start here', title:'A bank results presentation is part report card, part explanation', bullets:[['The numbers','Profit, loans, deposits, problem loans, capital and dividends show how the bank performed.'],['The story','Each bank chooses what to emphasize: growth, safety, efficiency, diversification or shareholder returns.'],['The caution','Similar-looking metrics may use different definitions, so plain comparison needs care.']]},
+  { type:'cards', eyebrow:'The six questions', title:'Most bank result slides answer six simple questions', cards:[['Did the bank make money?','Profit, earnings per share and return metrics answer this.'],['Where did income come from?','Interest income, fees and other income reveal the business mix.'],['Is the bank efficient?','Cost-to-income shows how much income is consumed by operating costs.'],['Is the bank growing safely?','Loans and deposits show growth; problem-loan metrics show risk.'],['Is the bank well protected?','Capital ratios show the safety buffer against losses.'],['Are shareholders rewarded?','Dividends and buybacks show how profits are returned.']]},
+  { type:'divider', num:'01', label:'The basic metric toolkit', caption:'Before comparing banks, first understand what the common metrics are trying to tell you.' },
+  { type:'plain', eyebrow:'Profit metrics', title:'“Profit” can mean reported profit or an adjusted view of normal performance', left:['Reported profit is the accounting result for the year.','Adjusted or normalised profit removes items management considers unusual.','Return on equity asks: how much profit did the bank generate from its own capital base?'], rightTitle:'Plain-English translation', right:['Reported profit = what the accounts say.','Adjusted profit = what management says the underlying business earned.','Return metric = profit compared with the bank’s own money.'], callout:'Good practice: always check whether a profit number is reported, adjusted, normalised or “before one-offs”.'},
+  { type:'metrics', eyebrow:'Income metrics', title:'Income is not one thing: banks earn from interest, services and other activities', hero:'NII', heroText:'Net interest income means interest earned from lending and securities after funding costs.', rows:[['Fees','Income from cards, payments, asset management, loans, insurance and other services.'],['Trading & other income','Market-related or other income that can be less stable year to year.'],['Why it matters','A bank relying on many income sources may be less dependent on interest rates alone.']]},
+  { type:'cards', eyebrow:'Efficiency metrics', title:'Cost-to-income is a useful shortcut, but only if you know what is inside it', cards:[['What it means','How much of the bank’s income is used to pay operating costs. Lower is generally better.'],['Why it is popular','It gives a quick view of operating discipline and scale efficiency.'],['Where it can mislead','Some banks use “core income”, others use total income or adjusted costs.'],['Public-friendly rule','Do not compare the percentage unless the bank uses the same denominator.']]},
+  { type:'plain', eyebrow:'Growth and safety metrics', title:'Loans and deposits show the bank’s size, but problem loans show the quality of growth', left:['Loans are money the bank has lent to households and businesses.','Deposits are customer money kept at the bank and are a key funding source.','Problem loans, often called NPEs, are loans where repayment is doubtful or delayed.'], rightTitle:'Why these metrics belong together', right:['Loan growth can be positive if customers and businesses are expanding.','But growth is healthier when problem loans stay low and provisions are adequate.','Deposits indicate funding strength and customer trust.'], callout:'Plain-English shortcut: look at growth and problem loans together — not separately.'},
+  { type:'metrics', eyebrow:'Capital and payout metrics', title:'Capital is the bank’s safety cushion before it pays out profits', hero:'CET1', heroText:'CET1 is core safety capital — a regulatory measure of the strongest capital buffer.', rows:[['Total capital','A broader measure including additional eligible capital instruments.'],['Payout','The share of profits returned to shareholders through dividends or buybacks.'],['Caution','Payouts are often subject to regulatory and shareholder approvals.']]},
+  { type:'divider', num:'02', label:'How each bank tells its story', caption:'The four banks use many of the same metrics, but organize them around different messages.' },
+  { type:'bank', bank:'National Bank of Greece', tag:'NBG frames the year around safety, lending momentum and distribution capacity', numbers:[['€1.259bn','Profit after tax before one-offs'],['18.8%','Core safety capital ratio (CET1)'],['2.4%','Problem-loan ratio'],['60%','Ordinary payout reference']], message:'NBG’s story is: strong capital and controlled problem loans support growth and shareholder distributions.', advantage:'Clear safety-and-capital narrative.', caution:'Profit is highlighted “before one-offs”, so compare carefully with reported-profit figures.'},
+  { type:'bank', bank:'Piraeus Bank', tag:'Piraeus frames the year around loan growth, efficiency and acquisition integration', numbers:[['€1.070bn','Profit attributable to shareholders'],['33%','Cost-to-core-income ratio'],['2.0%','Problem-loan ratio'],['55%','Distribution reference']], message:'Piraeus’ story is: the bank expanded lending, kept efficiency strong and absorbed acquisition effects.', advantage:'Clear operational story on growth and efficiency.', caution:'Cost-to-core-income is not exactly the same as every other bank’s cost/income ratio.'},
+  { type:'bank', bank:'Alpha Bank', tag:'Alpha frames the year around sustained growth, M&A and business-plan outperformance', numbers:[['€943mn','Reported profit after tax'],['€907mn','Normalised profit after tax'],['3.6%','Problem-loan ratio'],['55%','Payout accrual reference']], message:'Alpha’s story is: growth and acquisitions support future earnings, while reported and normalised profit both matter.', advantage:'Shows both reported and normalised profitability.', caution:'Normalised and acquisition-related figures need explanation before peer comparison.'},
+  { type:'bank', bank:'Eurobank', tag:'Eurobank frames the year around diversified earnings, regional scale and shareholder reward', numbers:[['€1.412bn','Adjusted net profit'],['€1.362bn','Reported net profit'],['€82.7bn','Customer deposits'],['55%','Proposed distribution reference']], message:'Eurobank’s story is: scale, regional diversification and strong earnings support capital returns.', advantage:'Strong disclosure of geographic scale and diversified earnings.', caution:'Adjusted profit is central to the narrative, so reconcile it with reported profit.'},
+  { type:'divider', num:'03', label:'Where comparisons get tricky', caption:'Many mistakes happen when people compare metric names rather than metric definitions.' },
+  { type:'matrix', eyebrow:'Definition differences', title:'The same headline category can hide different definitions', columns:['Category','NBG','Piraeus','Alpha','Eurobank'], rows:[['Profit focus','PAT before one-offs','Attributable profit','Reported and normalised PAT','Adjusted and reported profit'],['Efficiency','Cost-to-income','Cost-to-core-income','Cost-income','Cost/income'],['Loans','Gross and performing loans','Gross loans and performing exposures','Loans and advances / performing loans','Gross loans and net loans'],['Capital','CET1 incl. profit and payout context','CET1 after acquisition and distribution effects','Fully loaded CET1 post accrual','CET1 with pro forma notes']]},
+  { type:'cards', eyebrow:'Presentation styles', title:'Each bank chooses a different storyline from the same toolkit', cards:[['NBG','Safety, capital strength and distribution capacity.'],['Piraeus','Commercial expansion, efficiency and acquisition integration.'],['Alpha','Growth, M&A, business-plan progress and normalised performance.'],['Eurobank','Scale, regional diversification and shareholder reward.']]},
+  { type:'proscons', eyebrow:'Advantages and limitations', title:'Every approach is useful, but none tells the whole story alone', items:[['Reported figures','More formal and closer to the accounts.','Can include one-off events that make the year look unusually high or low.'],['Adjusted figures','Help explain what management sees as recurring performance.','Different banks adjust different things, so comparison is harder.'],['Ratios','Make large and small banks easier to compare.','The formula may differ, especially for costs and returns.'],['Narrative slides','Make complex results easier to understand.','They are selective and emphasize the bank’s chosen story.']]},
+  { type:'checklist', eyebrow:'Public comparison checklist', title:'Before comparing banks, ask five plain questions', checks:['Is the number reported or adjusted?','Is the formula the same across banks?','Did one-off events or acquisitions affect the result?','Are growth, problem loans and capital moving together?','Is a dividend or buyback already approved or still proposed?'], callout:'If one of these answers is unclear, do not rank the banks yet — add a note and check the source.'},
+  { type:'closing', title:'The best comparison combines numbers, definitions and narrative awareness', points:['Use the numbers to see performance.','Use definitions to avoid false comparisons.','Use the presentation story to understand what management wants the audience to notice.'], final:'Simple rule: compare banks only after translating the jargon into the same plain language.'}
+];
+
+function footer(n, dark=false) {
+  const logo = dark ? logoSmall : logoSmall;
+  return `<div class="footer"><div class="footer-left"><img src="${logo}" alt="NBG"><span>Bank results explained</span></div><span>${String(n).padStart(2,'0')} / ${slides.length}</span></div><div class="progress" style="width:${(n/slides.length)*100}%"></div>`;
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function list(items){ return `<ul>${items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`; }
+function renderSlide(s, idx){
+  const n = idx + 1;
+  if(s.type==='cover') return `<section class="slide dark"><div class="cover-photo"><img src="${photoParthenon}" alt="Athens and the Parthenon"></div><div class="hero-title">${esc(s.title).replace('yearly results','yearly results')}<br><span class="cyan">without the jargon.</span></div><div style="position:absolute;left:90px;top:510px;width:760px" class="subtitle">${esc(s.accent)}</div><div class="meta"><img src="${logoKnockout}" alt="NBG" style="height:58px"><div style="text-align:right">${esc(s.meta)}<br>Educational deck · HTML</div></div><div class="progress" style="width:${(n/slides.length)*100}%"></div></section>`;
+  if(s.type==='divider') return `<section class="slide dark"><div style="position:absolute;left:0;top:0;bottom:0;width:12px;background:var(--cyan)"></div><div style="position:absolute;left:90px;top:330px" class="section-number">${esc(s.num)}</div><div style="position:absolute;left:565px;top:380px;right:90px" class="divider-label">${esc(s.label)}</div><div style="position:absolute;left:570px;top:590px" class="divider-caption">${esc(s.caption)}</div>${footer(n,true)}</section>`;
+  if(s.type==='summary') return `<section class="slide cream"><div class="header"><div class="eyebrow">${esc(s.eyebrow)}</div><h1 class="title" style="max-width:1320px">${esc(s.title)}</h1><div class="accent-rule"></div></div><div style="position:absolute;left:90px;right:90px;top:340px" class="grid cols3">${s.bullets.map((b,i)=>`<div class="card"><div class="num">0${i+1}</div><h3>${esc(b[0])}</h3><p>${esc(b[1])}</p></div>`).join('')}</div><div class="source">${sources}</div>${footer(n)}</section>`;
+  if(s.type==='cards') return `<section class="slide"><div class="header"><div class="eyebrow">${esc(s.eyebrow)}</div><h1 class="title" style="max-width:1420px">${esc(s.title)}</h1><div class="accent-rule"></div></div><div style="position:absolute;left:90px;right:90px;top:330px" class="grid ${s.cards.length>4?'cols3':'cols4'}">${s.cards.map((c,i)=>`<div class="card" style="min-height:${s.cards.length>4?'235':'260'}px"><div class="num">${String(i+1).padStart(2,'0')}</div><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p></div>`).join('')}</div>${footer(n)}</section>`;
+  if(s.type==='plain') return `<section class="slide"><div class="header"><div class="eyebrow">${esc(s.eyebrow)}</div><h1 class="title">${esc(s.title)}</h1><div class="accent-rule"></div></div><div style="position:absolute;left:90px;top:350px;width:780px" class="body">${list(s.left)}</div><div style="position:absolute;right:90px;top:340px;width:780px" class="card"><span class="plain-tag">${esc(s.rightTitle)}</span>${list(s.right)}</div><div style="position:absolute;left:90px;right:90px;bottom:132px" class="callout">${esc(s.callout)}</div>${footer(n)}</section>`;
+  if(s.type==='metrics') return `<section class="slide cream"><div class="header"><div class="eyebrow">${esc(s.eyebrow)}</div><h1 class="title">${esc(s.title)}</h1><div class="accent-rule"></div></div><div style="position:absolute;left:90px;top:365px;width:760px"><div style="font-size:190px;line-height:.9;font-weight:200;letter-spacing:-8px;color:var(--bright)">${esc(s.hero)}</div><div class="body" style="max-width:700px;margin-top:20px">${esc(s.heroText)}</div></div><div style="position:absolute;right:120px;top:342px;width:760px;background:white;border-radius:24px;padding:28px 42px">${s.rows.map(r=>`<div class="metric"><div class="value">${esc(r[0])}</div><div class="label">${esc(r[1])}</div></div>`).join('')}</div>${footer(n)}</section>`;
+  if(s.type==='bank') return `<section class="slide"><div class="header"><div class="eyebrow">Bank example</div><h1 class="bank-name">${esc(s.bank)}</h1><div style="margin-top:24px;font-size:28px;color:rgba(0,56,65,.72);max-width:1400px;line-height:1.25">${esc(s.tag)}</div></div><div class="bank-grid"><div><div class="bank-kpis">${s.numbers.map(k=>`<div class="kpi"><div class="v">${esc(k[0])}</div><div class="l">${esc(k[1])}</div></div>`).join('')}</div><div class="callout" style="margin-top:32px">${esc(s.message)}</div></div><div class="grid" style="gap:24px"><div class="card"><span class="plain-tag">Advantage</span><p>${esc(s.advantage)}</p></div><div class="card"><span class="plain-tag">Caution</span><p>${esc(s.caution)}</p></div><div class="small">Figures are FY2025 and source-backed. They are included to explain presentation style, not to provide investment advice.</div></div></div>${footer(n)}</section>`;
+  if(s.type==='matrix') return `<section class="slide cream"><div class="header"><div class="eyebrow">${esc(s.eyebrow)}</div><h1 class="title">${esc(s.title)}</h1><div class="accent-rule"></div></div><div style="position:absolute;left:90px;right:90px;top:310px" class="comparison-matrix">${s.columns.map(h=>`<div class="matrix-cell matrix-head">${esc(h)}</div>`).join('')}${s.rows.map(r=>r.map((c,i)=>`<div class="matrix-cell ${i===0?'matrix-topic':''}">${esc(c)}</div>`).join('')).join('')}</div>${footer(n)}</section>`;
+  if(s.type==='proscons') return `<section class="slide"><div class="header"><div class="eyebrow">${esc(s.eyebrow)}</div><h1 class="title">${esc(s.title)}</h1><div class="accent-rule"></div></div><div style="position:absolute;left:90px;right:90px;top:315px"><table class="mini-table"><thead><tr><th>Approach</th><th>Advantage</th><th>Limitation</th></tr></thead><tbody>${s.items.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>${footer(n)}</section>`;
+  if(s.type==='checklist') return `<section class="slide cream"><div class="header"><div class="eyebrow">${esc(s.eyebrow)}</div><h1 class="title">${esc(s.title)}</h1><div class="accent-rule"></div></div><div style="position:absolute;left:120px;top:330px;width:1080px">${s.checks.map((c,i)=>`<div style="display:flex;gap:24px;align-items:flex-start;margin-bottom:25px"><div style="width:46px;height:46px;border-radius:50%;background:var(--bright);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:24px">✓</div><div style="font-size:34px;line-height:1.25;color:var(--ink);font-weight:300">${esc(c)}</div></div>`).join('')}</div><div style="position:absolute;right:90px;top:380px;width:520px" class="callout">${esc(s.callout)}</div>${footer(n)}</section>`;
+  if(s.type==='closing') return `<section class="slide dark"><div style="position:absolute;top:115px;left:90px;right:90px" class="eyebrow">Closing thought</div><h1 style="position:absolute;top:180px;left:90px;width:1320px" class="title">${esc(s.title)}</h1><div style="position:absolute;left:90px;top:440px;right:90px" class="grid cols3">${s.points.map((p,i)=>`<div class="card"><div class="num">0${i+1}</div><h3>${esc(p)}</h3></div>`).join('')}</div><div style="position:absolute;left:90px;right:90px;bottom:145px;font-size:36px;line-height:1.25;color:var(--cyan);font-weight:300">${esc(s.final)}</div>${footer(n,true)}</section>`;
+}
+
+const params = new URLSearchParams(location.search);
+if (params.get('capture') === '1') document.body.classList.add('capture');
+let current = Math.min(Math.max(parseInt(params.get('slide') || '1', 10), 1), slides.length) - 1;
+const stage = document.getElementById('stage');
+function fit(){
+  const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+  const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  const scale = Math.min(vw / 1920, vh / 1080);
+  stage.style.transform = `translate(${(vw - 1920*scale)/2}px, ${(vh - 1080*scale)/2}px) scale(${scale})`;
+}
+function show(i, push=true){
+  current = (i + slides.length) % slides.length;
+  stage.innerHTML = renderSlide(slides[current], current);
+  document.getElementById('counter').textContent = `${current+1} / ${slides.length}`;
+  if(push) history.replaceState(null, '', `${location.pathname}?slide=${current+1}`);
+  fit();
+}
+window.addEventListener('resize', fit);
+if(window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+document.getElementById('prev').addEventListener('click', () => show(current-1));
+document.getElementById('next').addEventListener('click', () => show(current+1));
+window.addEventListener('keydown', e => { if(['ArrowRight','PageDown',' '].includes(e.key)) show(current+1); if(['ArrowLeft','PageUp'].includes(e.key)) show(current-1); });
+show(current, false);
+</script>
+</body>
+</html>
