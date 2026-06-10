@@ -6,8 +6,14 @@
  *   border-radius  : rectRadius = r / min(w,h), capped at 0.5
  *   box-shadow     : type 'outer' only; angle deg CW-from-right; opacity 0..1
  *   rgba           : hex + transparency = (1 - alpha) * 100
- *   font-weight    : >= 600 -> bold
+ *   font-weight    : >= 600 -> bold; <= 300 -> "<Family> Light" font face
  *   z-order        : insertion order (shapes first, text after — document order)
+ *
+ * Visual tuning (user-requested, 2026-06-10):
+ *   shadows render at fixed 90% transparency (opacity 0.10);
+ *   box corner radii are scaled 1.8x vs the measured CSS radius;
+ *   images NEVER stretch — anything that doesn't fit its box is cropped
+ *   (object-fit:contain is honored; every other fit becomes cover).
  */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -18,6 +24,12 @@ import type { ImageIR, ObjectCounts, ShapeIR, SlideIR, TextIR } from './types.js
 
 const pxToIn = (px: number): number => px / 96;
 const pxToPt = (px: number): number => px * 0.75;
+/** shadows always render at 90% transparency */
+const SHADOW_OPACITY = 0.1;
+/** box corner radii are enlarged 80% vs the measured CSS value */
+const RADIUS_SCALE = 1.8;
+/** weights at or below this use the font family's Light variant */
+const LIGHT_WEIGHT_MAX = 300;
 const round = (v: number, d = 4): number => Math.round(v * 10 ** d) / 10 ** d;
 
 interface CachedImage {
@@ -101,7 +113,7 @@ function addShape(pptx: PptxGenJS, slide: PptxGenJS.Slide, el: ShapeIR): void {
     opts.shadow = {
       type: 'outer',
       color: el.shadow.color,
-      opacity: Math.min(1, Math.max(0, el.shadow.opacity)),
+      opacity: SHADOW_OPACITY,
       blur: Math.min(100, round(pxToPt(el.shadow.blurPx), 2)),
       offset: Math.min(200, round(pxToPt(el.shadow.offsetPx), 2)),
       angle: Math.round(el.shadow.angleDeg) % 360,
@@ -113,7 +125,9 @@ function addShape(pptx: PptxGenJS, slide: PptxGenJS.Slide, el: ShapeIR): void {
     shapeType = 'ellipse';
   } else if (el.radiusPx > 0.5 && el.rect.w > 0 && el.rect.h > 0) {
     shapeType = 'roundRect';
-    opts.rectRadius = round(Math.min(el.radiusPx / Math.min(el.rect.w, el.rect.h), 0.5));
+    opts.rectRadius = round(
+      Math.min((el.radiusPx * RADIUS_SCALE) / Math.min(el.rect.w, el.rect.h), 0.5)
+    );
   }
   slide.addShape(shapeType, opts);
 }
@@ -121,7 +135,8 @@ function addShape(pptx: PptxGenJS, slide: PptxGenJS.Slide, el: ShapeIR): void {
 function addText(slide: PptxGenJS.Slide, el: TextIR): void {
   const runs: PptxGenJS.TextProps[] = el.runs.map((r) => {
     const o: PptxGenJS.TextPropsOptions = {
-      fontFace: r.fontFamily,
+      // light weights use the family's Light variant (e.g. "Aptos Light")
+      fontFace: r.weightNum <= LIGHT_WEIGHT_MAX ? `${r.fontFamily} Light` : r.fontFamily,
       fontSize: round(pxToPt(r.fontSizePx), 2),
       bold: r.bold,
       italic: r.italic,
@@ -176,9 +191,8 @@ function addImage(
   const h = round(pxToIn(el.rect.h));
   const opts: PptxGenJS.ImageProps = { data: img.data, x, y, w, h };
 
-  if (el.objectFit === 'cover' || el.objectFit === 'contain') {
-    opts.sizing = { type: el.objectFit, w, h };
-  }
+  // images never stretch: contain is honored, everything else crops (cover)
+  opts.sizing = { type: el.objectFit === 'contain' ? 'contain' : 'cover', w, h };
 
   // rounded-corner handling: full circle -> ellipse mask; partial radius has
   // no native rounded-rect image mask in PPTX -> place rectangular + warn

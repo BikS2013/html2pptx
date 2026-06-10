@@ -77,6 +77,7 @@ export function extractSlide(args: ExtractArgs): SlideIR {
     fontFamily: string;
     fontSizePx: number;
     bold: boolean;
+    weightNum: number;
     italic: boolean;
     color: string;
     transparency: number;
@@ -102,11 +103,13 @@ export function extractSlide(args: ExtractArgs): SlideIR {
       text = applyTextTransform(text, cs.textTransform);
       const ls = cs.letterSpacing;
       const weight = parseInt(cs.fontWeight, 10);
+      const weightNum = isNaN(weight) ? (cs.fontWeight === 'bold' ? 700 : 400) : weight;
       runs.push({
         text,
         fontFamily: parsePrimaryFont(cs.fontFamily),
         fontSizePx: parseFloat(cs.fontSize),
-        bold: (isNaN(weight) ? (cs.fontWeight === 'bold' ? 700 : 400) : weight) >= 600,
+        bold: weightNum >= 600,
+        weightNum,
         italic: cs.fontStyle === 'italic' || cs.fontStyle === 'oblique',
         color: rgbToHex(cs.color),
         transparency: alphaToTransparency(alphaOf(cs.color)),

@@ -55,6 +55,8 @@ export interface TextRunIR {
   fontFamily: string;
   fontSizePx: number;
   bold: boolean;
+  /** numeric CSS font-weight (100..900) — drives light-variant font naming */
+  weightNum: number;
   italic: boolean;
   color: string;
   /** 0..100 transparency from rgba alpha */
