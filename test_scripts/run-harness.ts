@@ -75,6 +75,23 @@ const CASES: HarnessCase[] = [
       minPics: 1, // logo-primary.png
     },
   },
+  {
+    name: 'synthetic-hidden',
+    input: path.join(ROOT, 'test_scripts', 'fixtures', 'synthetic-hidden.html'),
+    output: path.join(OUT_DIR, 'synthetic-hidden.pptx'),
+    slideSelector: '.slide',
+    expectation: {
+      name: 'synthetic-hidden',
+      slideCount: 2,
+      keyStrings: [
+        'Hidden-stacked deck slide one',
+        'Hidden slide becomes a real page',
+        'Content measured only after the converter forces this container visible.',
+      ],
+      minFilledShapes: 3, // 2 cards + at least one tag pill
+      minPics: 0,
+    },
+  },
 ];
 
 interface CaseOutcome {

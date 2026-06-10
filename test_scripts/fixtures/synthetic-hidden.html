@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Synthetic hidden-stacked fixture</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #222; font-family: Arial, sans-serif; }
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 1000px;
+    height: 600px;
+    display: none;            /* stacked deck: only .active is visible */
+    overflow: hidden;
+    background: #ffffff;
+    color: #16323a;
+  }
+  .slide.active { display: block; }
+  h1 { position: absolute; left: 60px; top: 60px; margin: 0; font-size: 44px; }
+  .card {
+    position: absolute;
+    left: 60px;
+    top: 200px;
+    width: 420px;
+    height: 220px;
+    padding: 24px;
+    background: #f0f6f4;
+    border: 2px solid #1b7a86;
+    border-radius: 14px;
+  }
+  .card p { font-size: 22px; line-height: 1.4; }
+  .tag {
+    position: absolute;
+    right: 60px;
+    top: 64px;
+    padding: 10px 18px;
+    background: #1b7a86;
+    color: #ffffff;
+    font-size: 20px;
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+  <div id="deck">
+    <section class="slide active">
+      <h1>Hidden-stacked deck slide one</h1>
+      <div class="tag">ACTIVE</div>
+      <div class="card">
+        <p>This slide is the visible one. The next slide is display:none and must still be extracted.</p>
+      </div>
+    </section>
+    <section class="slide">
+      <h1>Hidden slide becomes a real page</h1>
+      <div class="tag">HIDDEN</div>
+      <div class="card">
+        <p>Content measured only after the converter forces this container visible.</p>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

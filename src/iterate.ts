@@ -88,6 +88,69 @@ async function extractWithRasters(
   return ir;
 }
 
+/**
+ * Static stacked decks (all slide containers in the DOM, hidden with
+ * display:none except an "active" one) need each slide forced visible
+ * before measurement. The display value is copied from the first visible
+ * sibling (so `.active{display:flex}` decks keep their layout), falling
+ * back to "block". Siblings are hidden during extraction so element-level
+ * raster captures cannot be contaminated by stacked content.
+ */
+async function isolateSlide(page: Page, sel: string, index: number): Promise<boolean> {
+  return page.evaluate(
+    (a: { sel: string; index: number }) => {
+      const els = Array.from(document.querySelectorAll(a.sel)) as HTMLElement[];
+      let template = 'block';
+      for (const el of els) {
+        const d = getComputedStyle(el).display;
+        if (d !== 'none') {
+          template = d;
+          break;
+        }
+      }
+      let forced = false;
+      els.forEach((el, j) => {
+        if (j === a.index) {
+          if (getComputedStyle(el).display === 'none') {
+            el.style.display = template;
+            forced = true;
+          }
+        } else {
+          el.style.display = 'none';
+        }
+      });
+      return forced;
+    },
+    { sel, index }
+  );
+}
+
+async function saveInlineStyles(page: Page, sel: string): Promise<(string | null)[]> {
+  return page.evaluate(
+    (s: string) =>
+      Array.from(document.querySelectorAll(s)).map((el) => el.getAttribute('style')),
+    sel
+  );
+}
+
+async function restoreInlineStyles(
+  page: Page,
+  sel: string,
+  saved: (string | null)[]
+): Promise<void> {
+  await page.evaluate(
+    (a: { sel: string; saved: (string | null)[] }) => {
+      const els = Array.from(document.querySelectorAll(a.sel)) as HTMLElement[];
+      els.forEach((el, j) => {
+        const s = a.saved[j];
+        if (s === null || s === undefined) el.removeAttribute('style');
+        else el.setAttribute('style', s);
+      });
+    },
+    { sel, saved }
+  );
+}
+
 export async function iterateSlides(
   page: Page,
   fileUrl: string,
@@ -136,8 +199,18 @@ export async function iterateSlides(
       warn.add(`--max-slides limits conversion to the first ${count} of ${probe.domCount} slides`);
     }
     const slides: SlideIR[] = [];
+    const savedStyles = await saveInlineStyles(page, opts.slideSelector);
+    let anyForced = false;
     for (let i = 0; i < count; i++) {
+      const forced = await isolateSlide(page, opts.slideSelector, i);
+      anyForced = anyForced || forced;
       slides.push(await extractWithRasters(page, opts.slideSelector, i, i + 1, warn));
+      await restoreInlineStyles(page, opts.slideSelector, savedStyles);
+    }
+    if (anyForced) {
+      warn.add(
+        'static stacked deck: slides hidden with display:none were forced visible one at a time for extraction'
+      );
     }
     return { mode, slides };
   }
