@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; }
+  .slide { position: relative; width: 1280px; height: 720px; background: #ffffff; overflow: hidden; font-family: Arial, sans-serif; }
+  .slide h1 { position: absolute; left: 60px; top: 50px; margin: 0; font-size: 42px; color: #102a43; }
+  .card { position: absolute; left: 60px; top: 200px; width: 460px; height: 150px; background: #e8f0fe; }
+  .card p { margin: 18px; font-size: 20px; color: #1f2937; }
+  /* --- navigation chrome that must NOT reach the PPTX --- */
+  .nav-controls { position: absolute; right: 30px; bottom: 30px; }
+  .nav-controls button { font-size: 24px; padding: 6px 14px; background: #ff00aa; color: #fff; border: none; }
+  .slide-counter { position: absolute; left: 30px; bottom: 30px; font-size: 18px; color: #ff00aa; }
+  .progress { position: absolute; left: 0; bottom: 0; height: 6px; background: #ff00aa; }
+  .keyboard-hint { position: absolute; left: 400px; bottom: 30px; font-size: 14px; color: #ff00aa; }
+  .dots { position: absolute; right: 30px; top: 30px; }
+  .dots a { color: #ff00aa; font-size: 20px; text-decoration: none; }
+  .watermark { position: absolute; right: 60px; top: 320px; font-size: 16px; color: #ff00aa; }
+</style>
+</head>
+<body>
+<section class="slide" id="s1">
+  <h1>Navigation fixture slide one</h1>
+  <div class="card"><p>Real content survives the navigation exclusion.</p></div>
+  <div class="nav-controls"><button class="prev-btn">‹</button><button class="next-btn">›</button></div>
+  <span class="slide-counter">1 / 2</span>
+  <span>1 / 2</span>
+  <div class="progress" style="width:50%"></div>
+  <div class="keyboard-hint">Use arrow keys to navigate</div>
+  <nav class="dots"><a href="#s2">●</a></nav>
+  <div class="watermark" data-html2pptx-exclude>viewer-only watermark</div>
+</section>
+<section class="slide" id="s2">
+  <h1>Navigation fixture slide two</h1>
+  <div class="card"><p>Second slide content stays intact as well.</p></div>
+  <div class="nav-controls"><button class="prev-btn">Prev</button><button class="next-btn">Next</button></div>
+  <span class="slide-counter">2 / 2</span>
+  <div class="progress" style="width:100%"></div>
+  <nav class="dots"><a href="#s1">●</a></nav>
+</section>
+</body>
+</html>

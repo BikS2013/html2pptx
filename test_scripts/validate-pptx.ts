@@ -10,15 +10,32 @@
 import * as fs from 'node:fs';
 import JSZip from 'jszip';
 
+export interface XmlCheck {
+  /** check label printed in the harness table */
+  name: string;
+  /** 1-based slide number whose XML is tested */
+  slide: number;
+  /** regex source tested against the slide XML (global) */
+  regex: string;
+  /** minimum number of matches required */
+  min: number;
+  /** maximum number of matches allowed (default: unlimited) */
+  max?: number;
+}
+
 export interface Expectation {
   name: string;
   slideCount: number;
   /** strings that must appear as native text somewhere in the deck */
   keyStrings: string[];
+  /** strings that must NOT appear as native text anywhere in the deck (excluded chrome) */
+  absentStrings?: string[];
   /** minimum number of <p:sp> with solid fill across the deck */
   minFilledShapes: number;
   /** minimum number of <p:pic> across the deck */
   minPics: number;
+  /** per-slide regex assertions for feature-level OOXML checks */
+  xmlChecks?: XmlCheck[];
 }
 
 export interface CheckResult {
@@ -113,14 +130,32 @@ export async function validatePptx(pptxPath: string, exp: Expectation): Promise<
     slidesWithoutText.length === 0 ? 'all slides have non-empty <a:t>' : `missing on slide(s): ${slidesWithoutText.join(', ')}`
   );
 
-  // key strings present as native text
-  const allText = decodeXmlEntities(slideXmls.join('\n'));
-  const missingStrings = exp.keyStrings.filter((s) => !allText.includes(s));
+  // key strings present as native text (whitespace-insensitive: frozen lines
+  // split sentences into per-line runs, so compare with all spaces stripped)
+  const allTextCompact = slideXmls
+    .map((xml) =>
+      [...xml.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map((m) => decodeXmlEntities(m[1])).join(' ')
+    )
+    .join('\u0000') // NUL sentinel: keeps key strings from matching across slide boundaries
+    .replace(/\s+/g, '');
+  const missingStrings = exp.keyStrings.filter((s) => !allTextCompact.includes(s.replace(/\s+/g, '')));
   push(
     'key source strings as text',
     missingStrings.length === 0,
     missingStrings.length === 0 ? `${exp.keyStrings.length} key string(s) found` : `missing: ${missingStrings.map((s) => `"${s}"`).join(', ')}`
   );
+
+  // excluded chrome must NOT survive as native text
+  if (exp.absentStrings && exp.absentStrings.length > 0) {
+    const leaked = exp.absentStrings.filter((s) => allTextCompact.includes(s.replace(/\s+/g, '')));
+    push(
+      'excluded strings absent',
+      leaked.length === 0,
+      leaked.length === 0
+        ? `${exp.absentStrings.length} excluded string(s) confirmed absent`
+        : `leaked into deck: ${leaked.map((s) => `"${s}"`).join(', ')}`
+    );
+  }
 
   // filled native shapes: <p:sp> blocks whose spPr carries a solid fill
   let filledShapes = 0;
@@ -172,6 +207,15 @@ export async function validatePptx(pptxPath: string, exp: Expectation): Promise<
     geomOffenders.length === 0,
     geomOffenders.length === 0 ? 'all xfrm boxes inside page (2% tolerance)' : geomOffenders.slice(0, 5).join('; ') + (geomOffenders.length > 5 ? ` (+${geomOffenders.length - 5} more)` : '')
   );
+
+  // feature-level OOXML assertions
+  for (const xc of exp.xmlChecks ?? []) {
+    const xml = slideXmls[xc.slide - 1] ?? '';
+    const count = (xml.match(new RegExp(xc.regex, 'g')) ?? []).length;
+    const pass = count >= xc.min && (xc.max === undefined || count <= xc.max);
+    const bound = xc.max === undefined ? `>= ${xc.min}` : `${xc.min}..${xc.max}`;
+    push(xc.name, pass, `regex /${xc.regex}/ matched ${count} time(s) on slide ${xc.slide}, expected ${bound}`);
+  }
 
   return results;
 }

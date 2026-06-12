@@ -19,6 +19,7 @@ interface HarnessCase {
   input: string;
   output: string;
   slideSelector: string;
+  excludeSelectors?: string[];
   expectation: Expectation;
 }
 
@@ -54,7 +55,10 @@ const CASES: HarnessCase[] = [
         'The basic metric toolkit',
         'Simple rule: compare banks only after translating the jargon into the same plain language.',
       ],
-      minFilledShapes: 30, // cards, kpis, callouts, accent rules, progress bars...
+      // the per-slide footer counter ("01 / 20") and deck progress bar are
+      // navigation chrome — excluded by default since 2026-06-11
+      absentStrings: ['01 / 20', '05 / 20', '20 / 20'],
+      minFilledShapes: 30, // cards, kpis, callouts, accent rules... (nav progress bars excluded)
       minPics: 20, // footer logo on content slides + cover photo/logos
     },
   },
@@ -92,6 +96,93 @@ const CASES: HarnessCase[] = [
       minPics: 0,
     },
   },
+  {
+    name: 'fidelity',
+    input: path.join(ROOT, 'test_scripts', 'fixtures', 'synthetic-fidelity.html'),
+    output: path.join(OUT_DIR, 'synthetic-fidelity.pptx'),
+    slideSelector: '.slide',
+    expectation: {
+      name: 'fidelity',
+      slideCount: 1,
+      keyStrings: ['Fidelity', 'Semi-transparent', 'Timeline entry', 'Right-rounded', 'Checklist row keeps its glyph inline.'],
+      minFilledShapes: 6, // card + uniform + callout + pseudo bar + check pill + check circle
+      minPics: 2, // cover image + clipped image
+      xmlChecks: [
+        // entries appended task by task (Tasks 3-10)
+        { name: 'R7 spread shadow blurRad', slide: 1, regex: 'blurRad="228600"', min: 1 },
+        { name: 'R7 spread shadow dist', slide: 1, regex: 'dist="114300"', min: 1 },
+        { name: 'R7 spread shadow alpha', slide: 1, regex: '<a:alpha val="21000"/>', min: 1 },
+        { name: 'R2 weight-600 SemiBold face', slide: 1, regex: 'typeface="Montserrat SemiBold"', min: 1 },
+        { name: 'R1 frozen text boxes (wrap none)', slide: 1, regex: 'wrap="none"', min: 1 },
+        { name: 'R1 forced line breaks', slide: 1, regex: '<a:br/>', min: 1 },
+        { name: 'R3 pseudo-element bar shape', slide: 1, regex: 'val="0A4595"', min: 1 },
+        { name: 'R6 rounded image mask adj', slide: 1, regex: 'fmla="val 15000"', min: 1 },
+        { name: 'R6.4 exact uniform radius adj', slide: 1, regex: 'fmla="val 10000"', min: 1 },
+        { name: 'R6.3 per-corner custom geometry', slide: 1, regex: '<a:custGeom>', min: 1 },
+        { name: 'R6.3 per-corner arcs', slide: 1, regex: '<a:arcTo ', min: 2 },
+        { name: 'R4 exact cover srcRect', slide: 1, regex: '<a:srcRect l="0" t="25000" r="0" b="25000"/>', min: 1 },
+        { name: 'R5 composited opaque card fill', slide: 1, regex: 'val="FDFEFE"', min: 1 },
+        // checklist pattern: pseudo content:"✓" glyph extracted as centered text
+        { name: 'pseudo content glyph extracted', slide: 1, regex: '<a:t>✓</a:t>', min: 1 },
+        { name: 'pseudo glyph centered', slide: 1, regex: 'anchor="ctr"', min: 1 },
+        // CSS padding 28/30/28/86 lands on the right insets (pptxgenjs margin
+        // order is [left,right,bottom,top] — the converter must compensate)
+        { name: 'asymmetric padding inset order', slide: 1, regex: 'lIns="819150" tIns="266700" rIns="285750" bIns="266700"', min: 1 },
+      ],
+    },
+  },
+  {
+    name: 'code',
+    input: path.join(ROOT, 'test_scripts', 'fixtures', 'synthetic-code.html'),
+    output: path.join(OUT_DIR, 'synthetic-code.pptx'),
+    slideSelector: '.slide',
+    expectation: {
+      name: 'code',
+      slideCount: 1,
+      keyStrings: ['function greet(name) {', 'return msg;', 'npm run build', '~/app $ node dist/index.js --json'],
+      minFilledShapes: 1, // the dark code card
+      minPics: 0,
+      xmlChecks: [
+        // 'Fira Code' (not PPTX-safe) and the generic monospace keyword both
+        // resolve to the safe fixed-width face; Consolas passes through verbatim
+        { name: 'mono substituted to Courier New', slide: 1, regex: 'typeface="Courier New"', min: 1 },
+        { name: 'unsafe mono family absent', slide: 1, regex: 'typeface="Fira Code"', min: 0, max: 0 },
+        { name: 'safe mono family kept', slide: 1, regex: 'typeface="Consolas"', min: 1 },
+        // code indentation survives as literal spaces inside the runs
+        { name: 'indentation preserved (4 spaces)', slide: 1, regex: '<a:t>    const msg', min: 1 },
+        { name: 'indentation preserved (return)', slide: 1, regex: '<a:t>    return msg;</a:t>', min: 1 },
+        // 5 rendered code lines + 1 blank line = 4 line transitions minimum
+        { name: 'code line breaks incl. blank line', slide: 1, regex: '<a:br/>', min: 4 },
+      ],
+    },
+  },
+  {
+    name: 'nav-exclusion',
+    input: path.join(ROOT, 'test_scripts', 'fixtures', 'synthetic-nav.html'),
+    output: path.join(OUT_DIR, 'synthetic-nav.pptx'),
+    slideSelector: '.slide',
+    expectation: {
+      name: 'nav-exclusion',
+      slideCount: 2,
+      keyStrings: [
+        'Navigation fixture slide one',
+        'Real content survives the navigation exclusion.',
+        'Navigation fixture slide two',
+        'Second slide content stays intact as well.',
+      ],
+      // every flavor of navigation chrome in the fixture must be dropped:
+      // buttons (arrow glyphs + Prev/Next), class counter, bare-text counter,
+      // keyboard hint, <nav> dots, data-html2pptx-exclude watermark
+      absentStrings: ['1 / 2', '2 / 2', 'Prev', 'Next', 'Use arrow keys to navigate', 'viewer-only watermark', '‹', '›', '●'],
+      minFilledShapes: 2, // the two content cards
+      minPics: 0,
+      xmlChecks: [
+        // FF00AA marks every chrome element (buttons, counters, progress bars)
+        { name: 'no nav chrome fills (slide 1)', slide: 1, regex: 'val="FF00AA"', min: 0, max: 0 },
+        { name: 'no nav chrome fills (slide 2)', slide: 2, regex: 'val="FF00AA"', min: 0, max: 0 },
+      ],
+    },
+  },
 ];
 
 interface CaseOutcome {
@@ -116,6 +207,7 @@ async function main(): Promise<void> {
         mode: 'auto',
         slideSelector: c.slideSelector,
         stageSelector: '#stage',
+        excludeSelectors: c.excludeSelectors,
       });
       const secs = ((Date.now() - started) / 1000).toFixed(1);
       const o = outcome.report.objects;

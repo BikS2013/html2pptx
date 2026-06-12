@@ -2,3 +2,5 @@ node_modules/
 dist/
 test_scripts/output/
 docs/conversations/
+out/
+.DS_Store

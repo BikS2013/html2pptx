@@ -67,11 +67,14 @@ async function extractWithRasters(
   slideSelector: string,
   index: number,
   slideNumber: number,
-  warn: WarningCollector
+  warn: WarningCollector,
+  opts: ConvertOptions
 ): Promise<SlideIR> {
   const ir = (await page.evaluate(extractSlide as unknown as (a: unknown) => SlideIR, {
     slideSelector,
     index,
+    excludeSelectors: opts.excludeSelectors ?? [],
+    excludeNavigation: opts.keepNavigation !== true,
   })) as SlideIR;
 
   for (const w of ir.warnings) warn.addForSlide(slideNumber, w);
@@ -204,7 +207,7 @@ export async function iterateSlides(
     for (let i = 0; i < count; i++) {
       const forced = await isolateSlide(page, opts.slideSelector, i);
       anyForced = anyForced || forced;
-      slides.push(await extractWithRasters(page, opts.slideSelector, i, i + 1, warn));
+      slides.push(await extractWithRasters(page, opts.slideSelector, i, i + 1, warn, opts));
       await restoreInlineStyles(page, opts.slideSelector, savedStyles);
     }
     if (anyForced) {
@@ -237,7 +240,7 @@ export async function iterateSlides(
   const joiner = fileUrl.includes('?') ? '&' : '?';
   for (let n = 1; n <= total; n++) {
     await loadAndSettle(page, `${fileUrl}${joiner}slide=${n}`);
-    slides.push(await extractWithRasters(page, steppedSelector, 0, n, warn));
+    slides.push(await extractWithRasters(page, steppedSelector, 0, n, warn, opts));
   }
   return { mode, slides };
 }

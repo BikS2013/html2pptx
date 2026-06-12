@@ -36,6 +36,8 @@ export interface ShadowIR {
   offsetPx: number;
   /** degrees, 0 = right, clockwise (PPTX convention) */
   angleDeg: number;
+  /** CSS box-shadow spread radius in px (0 when absent) */
+  spreadPx: number;
 }
 
 export interface ShapeIR {
@@ -45,6 +47,8 @@ export interface ShapeIR {
   line?: LineIR;
   /** averaged corner radius in px (longhands averaged when asymmetric) */
   radiusPx: number;
+  /** per-corner radii [tl, tr, br, bl] in px — present only when asymmetric */
+  radiiPx?: [number, number, number, number];
   /** radius >= min(w,h)/2 and roughly square -> ellipse */
   isCircle: boolean;
   shadow?: ShadowIR;
@@ -55,7 +59,7 @@ export interface TextRunIR {
   fontFamily: string;
   fontSizePx: number;
   bold: boolean;
-  /** numeric CSS font-weight (100..900) — drives light-variant font naming */
+  /** numeric CSS font-weight (100..900) — drives face-map resolution (src/face-map.ts) */
   weightNum: number;
   italic: boolean;
   color: string;
@@ -64,12 +68,16 @@ export interface TextRunIR {
   letterSpacingPx: number;
   /** hard line break after this run (<br>) */
   breakLine?: boolean;
+  /** run uses a fixed-width font stack — converter must emit a PPTX-safe mono face */
+  monospace?: boolean;
 }
 
 export interface TextIR {
   kind: 'text';
   rect: RectPx;
   runs: TextRunIR[];
+  /** runs carry the browser's rendered line breaks — emit wrap:false */
+  frozenLines?: boolean;
   align: 'left' | 'center' | 'right' | 'justify';
   valign: 'top' | 'middle' | 'bottom';
   /** null when CSS line-height is 'normal' (omit lineSpacing in PPTX) */
@@ -90,6 +98,8 @@ export interface ImageIR {
   naturalHeight: number;
   /** CSS object-fit: fill | contain | cover | none | scale-down */
   objectFit: string;
+  /** exact CSS cover crop as srcRect fractions (0..1 per edge) — cover only */
+  srcRect?: { l: number; t: number; r: number; b: number };
   /** effective radius (own or rounded overflow-hidden parent) for warnings */
   radiusPx: number;
 }
@@ -130,6 +140,10 @@ export interface ExtractArgs {
   slideSelector: string;
   /** index into querySelectorAll(slideSelector) */
   index: number;
+  /** explicit CSS selectors whose matches (and subtrees) are never converted */
+  excludeSelectors: string[];
+  /** apply the built-in navigation-chrome heuristics (false with --keep-navigation) */
+  excludeNavigation: boolean;
 }
 
 export type IterationMode = 'auto' | 'static' | 'stepped';
@@ -141,6 +155,14 @@ export interface ConvertOptions {
   slideSelector: string;
   stageSelector: string;
   maxSlides?: number;
+  /** optional shadow-calibration override file (JSON: blurFactor/distFactor/alphaFactor) */
+  shadowCalibrationPath?: string;
+  /** optional face-map override file (JSON: family -> weight -> {face, bold}) */
+  faceMapPath?: string;
+  /** extra CSS selectors to exclude from conversion (additive to the built-in nav heuristics) */
+  excludeSelectors?: string[];
+  /** disable the built-in navigation-chrome exclusion heuristics */
+  keepNavigation?: boolean;
 }
 
 export interface ObjectCounts {

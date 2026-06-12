@@ -1,12 +1,12 @@
 # Project Functions — html2pptx
 
-Functional requirements and features. ✅ implemented in v0.1.0, 🔜 future (see "Issues - Pending Items.md").
+Functional requirements and features. ✅ implemented (v0.1.0 or plan-002 fidelity upstreaming, 2026-06-11), 🔜 future (see "Issues - Pending Items.md").
 
 | # | Function | Description | Status |
 |---|---|---|---|
 | F1 | Generic HTML→PPTX conversion | Any HTML deck with one fixed-pixel-geometry container per slide → native editable PPTX | ✅ |
 | F2 | Native text | Visible text measured in Chromium → editable text boxes (font, size pt, bold≥600, italic, color, charSpacing incl. negative, align/valign, padding→inset, manual text-transform) | ✅ |
-| F3 | Native shapes | Background/border/shadow containers → rect/roundRect (alpha fills, uniform borders, averaged radii, first outer shadow) | ✅ |
+| F3 | Native shapes | Background/border/shadow containers → rect/roundRect (alpha fills, uniform borders, exact radii — per-corner via F15, first outer shadow) | ✅ |
 | F4 | Native images | `<img>` → positioned pictures with object-fit cover/contain crop math; local asset resolution relative to the HTML | ✅ |
 | F5 | Inline runs & bullets | `<strong>/<em>/<span>` style changes → separate runs; `ul/ol li` → bulleted text with indent level | ✅ |
 | F6 | Slide iteration — static | `querySelectorAll(slideSelector)` for decks with all slides in flow | ✅ |
@@ -14,12 +14,21 @@ Functional requirements and features. ✅ implemented in v0.1.0, 🔜 future (se
 | F8 | Mode auto-detection | ≥2 selector matches → static; else slides array/stage → stepped; `--mode` override | ✅ |
 | F9 | Transform neutralization | Ancestor scale (e.g. fitted #stage) normalized via rect/offsetWidth ratio | ✅ |
 | F10 | Raster fallback (element-level only) | Gradients/unsupported visuals → element screenshot with text descendants hidden; always warned; full-slide screenshots forbidden | ✅ |
-| F11 | CLI | `html2pptx <input.html> [-o out] [--mode] [--slide-selector] [--stage-selector] [--max-slides] [--json]`; documented defaults; missing input → exit 1 | ✅ |
+| F11 | CLI | `html2pptx <input.html> [-o out] [--mode] [--slide-selector] [--stage-selector] [--max-slides] [--face-map] [--shadow-calibration] [--exclude-selector]* [--keep-navigation] [--json]`; documented defaults; missing input → exit 1 | ✅ |
 | F12 | JSON report | slides, object counts per kind, warnings — machine-readable | ✅ |
 | F13 | Validation harness | One command (`npm run harness`): 3 fixtures, OOXML assertions (counts, native text, anti-screenshot, geometry bounds) | ✅ |
 | F14 | Custom page sizes | Slide size from measured container (e.g. 1280×720, 1920×1080, 1000×600) via defineLayout | ✅ |
-| F15 | Per-corner radii / rounded image masks | OOXML post-processing | 🔜 |
-| F16 | Numeric font weights | Requires font embedding or run-level tricks | 🔜 |
-| F17 | Per-line text splitting | Range.getClientRects fidelity mode | 🔜 |
+| F15 | Per-corner radii / rounded image masks | Post-OOXML patching (`src/patch-ooxml.ts`): `p:pic` `prstGeom`→roundRect masks; asymmetric radii via custGeom arc paths (all corner combinations incl. vertical pairs) | ✅ |
+| F16 | Numeric font weights | Per-family weight→face map (`src/face-map.ts`, 9 built-in families; nearest grade, ties lighter) → run `fontFace`; `--face-map <file.json>` whole-family case-insensitive override (absent → defaults, provided-but-invalid → error) | ✅ |
+| F17 | Frozen line breaks (per-line text fidelity) | `collectFrozenRuns` measures per-word rects (Range.getClientRects), emits one run per styled segment per rendered line; converter sets `wrap:false` and writes `softBreakBefore` → `<a:br/>` in a single `<a:p>`; RTL blocks / unmeasurable text degrade to the legacy wrapping path with a warning | ✅ |
 | F18 | Remote images fetch | http(s) image sources | 🔜 |
 | F19 | `--step-action` custom stepping | Decks without ?slide=N support (keypress/JS call) | 🔜 |
+| F20 | Pseudo-element extraction | Painted absolutely-positioned `::before`/`::after` → ShapeIR; skipped when the host is statically positioned, the pseudo is `position:fixed`, or the paint is gradient-only; pure translations compensated, non-translation transforms emitted untransformed + warning | ✅ |
+| F21 | Exact cover crops | Extractor computes centered cover-crop fractions (assumes `object-position: 50% 50%`); post-OOXML pass writes the exact `<a:srcRect>`, replacing pptxgenjs's own | ✅ |
+| F22 | Alpha-fill compositing | Shadowed semi-transparent fills composite opaque over the solid slide background (`compositeOver`); skipped when the slide background is non-solid (composites against the slide background only — see pending item 5) | ✅ |
+| F23 | Post-OOXML patch pass | jszip string surgery on the generated `.pptx`; 3 patch kinds (round-image mask, per-corner custGeom, exact srcRect); targets located by deterministic object names (`h2p-pic-/h2p-sp-<slide>-<seq>`); missing targets degrade to warnings, never errors | ✅ |
+| F24 | Shadow spread calibration | spread≠0 shadows: `blur' = blurFactor×effBlur`, `dist' = distFactor×effBlur`, `alpha' = α×(effBlur/blur)×alphaFactor` (defaults 2.0/1.0/0.9); spread=0 unchanged; `--shadow-calibration <file.json>` override with strict validation (invalid → error) | ✅ |
+| F25 | Navigation-chrome exclusion | Viewer chrome that exists only to move between pages (prev/next controls, slide counters, progress bars, keyboard hints, dot navigation, `<nav>`/`role="navigation"`, in-deck `href="#…"` slide links) is excluded — whole subtree — from text/shape/image extraction and never reaches the PPTX; conservative heuristics (exact class tokens, whole-text patterns); every exclusion warned per slide; `--keep-navigation` disables the heuristics; `--exclude-selector <css>` (repeatable, invalid → error) adds explicit exclusions; `data-html2pptx-exclude` attribute always excludes | ✅ |
+| F26 | Fixed-width code snippets | Monospace runs (generic `monospace`/`ui-monospace` keyword anywhere in the stack, or a known fixed-width family first) are flagged in the IR (`TextRunIR.monospace`); the converter emits an Office-safe fixed-width face (safe list — Courier New, Courier, Consolas, Cascadia Code/Mono, Lucida Console — kept verbatim; exotic families like Fira Code → `Courier New` + one warning per family per deck; explicit `--face-map` entries always win); spacing is reconstructed exactly: inter-word space counts from glyph-advance gap division, leading indentation re-created (left-aligned mono lines), blank code lines re-inserted from vertical line gaps, and `white-space: pre*` content preserved verbatim (incl. tab expansion) in the wrapping fallback path | ✅ |
+| F27 | Pseudo-element content text | Quoted-string `content` on a converted `::before`/`::after` (e.g. checklist `content:"✓"` icons) → text box over the pseudo's shape (`pseudoContentText`, `src/extract.ts`): font/size/weight/color/letter-spacing/text-transform from the pseudo's computed style, grid/flex centering mapped to align/valign (`place-items`/`align-items`/`justify-items`/`justify-content`), frozen single non-wrapping line; `"x" / "alt"` alternative text uses the displayed part; url()/counter()/attr() and whitespace-only/transparent content skipped; pseudos with text but no background emit text only (no shape) | ✅ |
+| F28 | Correct text-inset order | Element padding `[top,right,bottom,left]` (CSS order, `TextIR.paddingPx`) is reordered to pptxgenjs's `margin` array order `[left,right,bottom,top]` at conversion (`src/convert.ts` addText) so asymmetric paddings (e.g. checklist rows `28/30/28/86`) land on the correct `lIns/tIns/rIns/bIns` insets | ✅ |

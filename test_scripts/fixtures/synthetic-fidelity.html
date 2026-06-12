@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; }
+  .slide { position: relative; width: 1280px; height: 720px; background: #f1f5f9; overflow: hidden; font-family: Arial, sans-serif; }
+  .headline { position: absolute; left: 60px; top: 40px; width: 520px; margin: 0; font-family: Montserrat, sans-serif; font-weight: 600; font-size: 40px; color: #0b1f3a; }
+  .card { position: absolute; left: 60px; top: 220px; width: 420px; height: 160px; background: rgba(255, 255, 255, 0.86); box-shadow: 0 6px 18px -6px rgba(2, 6, 23, 0.35); }
+  .card p { margin: 16px; font-size: 20px; color: #1f2937; }
+  .timeline { position: absolute; left: 560px; top: 220px; width: 300px; height: 160px; }
+  .timeline::before { content: ''; position: absolute; left: 24px; top: 0; bottom: 0; width: 4px; background: #0a4595; }
+  .timeline p { margin: 0 0 0 48px; font-size: 18px; color: #1f2937; }
+  .cover { position: absolute; left: 920px; top: 60px; width: 200px; height: 100px; object-fit: cover; }
+  .clip { position: absolute; left: 920px; top: 220px; width: 160px; height: 160px; border-radius: 24px; overflow: hidden; }
+  .clip img { width: 100%; height: 100%; object-fit: cover; }
+  .uniform { position: absolute; left: 60px; top: 480px; width: 240px; height: 120px; border-radius: 12px; background: #ffffff; }
+  .callout { position: absolute; left: 360px; top: 480px; width: 300px; height: 90px; border-radius: 0 18px 18px 0; background: #1b6fc2; }
+  .callout p { margin: 12px 18px; color: #ffffff; font-size: 18px; }
+  .check { position: absolute; left: 700px; top: 480px; width: 460px; border-radius: 16px; background: #eef4f1; padding: 28px 30px 28px 86px; box-sizing: border-box; font-size: 24px; color: #0b3a41; }
+  .check::before { content: "✓"; position: absolute; left: 30px; top: 26px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #00adbf; color: #ffffff; font-weight: 700; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <h1 class="headline">Fidelity fixture proves converter parity with the translator rules</h1>
+  <div class="card"><p>Semi-transparent card over a solid backdrop.</p></div>
+  <div class="timeline"><p>Timeline entry beside a pseudo-element bar.</p></div>
+  <img class="cover" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==" alt="">
+  <div class="clip"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==" alt=""></div>
+  <div class="uniform"></div>
+  <div class="callout"><p>Right-rounded callout.</p></div>
+  <div class="check">Checklist row keeps its glyph inline.</div>
+</section>
+</body>
+</html>

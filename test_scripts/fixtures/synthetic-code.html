@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; }
+  .slide { position: relative; width: 1280px; height: 720px; background: #f8fafc; overflow: hidden; font-family: Arial, sans-serif; }
+  .headline { position: absolute; left: 60px; top: 40px; width: 760px; margin: 0; font-size: 36px; color: #0b1f3a; }
+  .code-card { position: absolute; left: 60px; top: 140px; width: 640px; height: 240px; background: #0f172a; border-radius: 8px; }
+  .code { margin: 0; padding: 18px; font-family: 'Fira Code', monospace; font-size: 18px; line-height: 28px; color: #e2e8f0; }
+  .code .fn { color: #7dd3fc; }
+  .prose { position: absolute; left: 60px; top: 420px; width: 640px; margin: 0; font-size: 20px; color: #1f2937; }
+  .prose code { font-family: monospace; font-size: 18px; color: #b91c1c; }
+  .path { position: absolute; left: 60px; top: 480px; width: 640px; font-family: Consolas, monospace; font-size: 18px; color: #334155; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <h1 class="headline">Code snippet fixture proves fixed-width spacing</h1>
+  <div class="code-card"><pre class="code">function <span class="fn">greet</span>(name) {
+    const msg = "Hello, " + name;
+
+    return msg;
+}</pre></div>
+  <p class="prose">Run <code>npm run build</code> before the harness.</p>
+  <div class="path">~/app $ node dist/index.js --json</div>
+</section>
+</body>
+</html>
